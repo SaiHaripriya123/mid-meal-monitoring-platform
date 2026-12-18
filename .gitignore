@@ -8,3 +8,5 @@ coverage/
 !.env.example
 firebase-applet-config.local.json
 mdm-database.json
+*.pem
+*.key

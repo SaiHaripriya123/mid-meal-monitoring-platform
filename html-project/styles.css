@@ -1,0 +1,131 @@
+/* ====================================================================
+   MDM SCHEME MONITORING SYSTEM - PROFESSIONAL THEME OVERRIDES
+   Includes custom typography pairing, microscale button animations, 
+   wage voucher preview modals, and elegant high-contrast elements.
+   ==================================================================== */
+
+@import url('https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap');
+
+:root {
+  --font-sans: 'Inter', system-ui, -apple-system, sans-serif;
+  --font-display: 'Space Grotesk', system-ui, sans-serif;
+  --font-mono: 'JetBrains Mono', monospace;
+}
+
+body {
+  font-family: var(--font-sans);
+  background-color: #f8fafc;
+  color: #1e293b;
+  transition: background-color 0.3s ease, color 0.3s ease;
+  letter-spacing: -0.01em;
+}
+
+h1, h2, h3, h4, .font-display {
+  font-family: var(--font-display);
+  letter-spacing: -0.025em;
+}
+
+/* Global Professional Tactile Button Animations */
+button, select, a, .btn-animate {
+  transition: all 0.25s cubic-bezier(0.16, 1, 0.3, 1) !important;
+}
+
+button:hover, a:hover, .btn-animate:hover {
+  transform: translateY(-1.5px);
+  filter: brightness(1.04);
+}
+
+button:active, a:active, .btn-animate:active {
+  transform: translateY(0.5px) scale(0.975);
+}
+
+/* Base custom interactive states */
+.btn-animate {
+  transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.btn-animate:hover {
+  transform: translateY(-1.5px);
+  box-shadow: 0 4px 12px rgba(15, 23, 42, 0.08);
+}
+
+.btn-animate:active {
+  transform: translateY(0.5px) scale(0.98);
+}
+
+/* Special Focus & Highlight elements */
+.card-premium {
+  transition: border-color 0.2s ease, box-shadow 0.2s ease, transform 0.2s ease;
+}
+
+.card-premium:hover {
+  border-color: #cbd5e1;
+  box-shadow: 0 6px 20px rgba(15, 23, 42, 0.03);
+  transform: translateY(-1px);
+}
+
+.dark .card-premium:hover {
+  border-color: #334155;
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.2);
+}
+
+/* Custom Scrollbar */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background: #cbd5e1;
+  border-radius: 10px;
+}
+
+.dark ::-webkit-scrollbar-thumb {
+  background: #334155;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: #94a3b8;
+}
+
+/* Pulse animation utility */
+.animate-pulse-subtle {
+  animation: mdmPulse 2.5s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+}
+
+@keyframes mdmPulse {
+  0%, 100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 0.85;
+    transform: scale(0.99);
+  }
+}
+
+/* Printing formats */
+@media print {
+  .no-print {
+    display: none !important;
+  }
+  .print-header {
+    display: block !important;
+  }
+  body, .main-content-layout {
+    background: #ffffff !important;
+    color: #000000 !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    width: 100% !important;
+  }
+  .print-block {
+    border: none !important;
+    box-shadow: none !important;
+    padding: 0 !important;
+  }
+}

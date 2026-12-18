@@ -1,0 +1,1527 @@
+<!DOCTYPE html>
+<html lang="en" class="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>National Mid-Day Meal Monitoring System (MDM) - Portal</title>
+  
+  <!-- CDNs for visual assets & state execution -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+          },
+        }
+      }
+    }
+  </script>
+  
+  <!-- Custom Overrides & Web Animation utilities -->
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body class="bg-slate-50 text-slate-800 dark:bg-slate-950 dark:text-slate-100 min-h-screen flex flex-col">
+
+  <!-- ==========================================
+       1. SECURE PORTAL LOGIN CARD VIEW
+       ========================================== -->
+  <div id="view-login" class="flex-1 flex flex-col items-center justify-center p-4 py-12 bg-slate-900 dark:bg-slate-950 text-slate-100 relative">
+    <!-- Ambient mesh background lines -->
+    <div class="absolute inset-0 bg-[radial-gradient(ellipse_80%_80%_at_50%_-20%,rgba(99,102,241,0.15),rgba(255,255,255,0))]"></div>
+    
+    <div class="w-full max-w-xl bg-white dark:bg-slate-900 rounded-3xl shadow-2xl border border-slate-100 dark:border-slate-800 p-6 md:p-10 relative overflow-hidden transition-all duration-300">
+      <!-- Decorative Backdrop Lights -->
+      <div class="absolute -top-12 -right-12 w-48 h-48 bg-indigo-500/10 rounded-full blur-3xl"></div>
+      <div class="absolute -bottom-12 -left-12 w-48 h-48 bg-emerald-500/10 rounded-full blur-3xl"></div>
+      
+      <!-- Card Header -->
+      <div class="text-center relative z-10">
+        <div class="inline-flex p-3 bg-slate-100 dark:bg-slate-800 rounded-2xl mb-4 text-indigo-600 dark:text-indigo-400">
+          <svg class="w-12 h-12" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 21a9.004 9.004 0 008.716-6.747M12 21a9.004 9.004 0 01-8.716-6.747M12 21c2.485 0 4.5-4.03 4.5-9S14.485 3 12 3m0 18c-2.485 0-4.5-4.03-4.5-9S9.515 3 12 3m0 0a8.997 8.997 0 017.843 4.582M12 3a8.997 8.997 0 00-7.843 4.582m15.686 0A11.953 11.953 0 0112 10.5c-2.998 0-5.74-1.1-7.843-2.918m15.686 0A8.959 8.959 0 0121 12c0 .778-.099 1.533-.284 2.253m0 0A17.919 17.919 0 0112 16.5c-3.162 0-6.133-.815-8.716-2.247m0 0A9.015 9.015 0 013 12c0-.778.099-1.533.284-2.253m0 0L21 12" />
+          </svg>
+        </div>
+        <h1 class="text-3xl font-extrabold tracking-tight text-slate-900 dark:text-white">NATIONAL MDM PORTAL</h1>
+        <p class="text-sm text-slate-500 dark:text-slate-400 mt-2 font-display">Mid-Day Meal Scheme Management and Monitoring Hub</p>
+      </div>
+
+      <!-- Auth Mode Switcher (Sign In vs Register) -->
+      <div class="mt-6 flex bg-slate-100 dark:bg-slate-800 p-1 rounded-2xl relative z-10 border border-slate-200/50 dark:border-slate-700/50 animate-fade-in">
+        <button 
+          type="button" 
+          id="btn-tab-login" 
+          onclick="switchAuthTab('login')"
+          class="flex-1 py-2.5 rounded-xl text-center text-xs font-bold uppercase transition-all bg-white dark:bg-slate-900 text-slate-900 dark:text-white shadow-md border border-slate-200/20"
+        >
+          🔑 Sign In
+        </button>
+        <button 
+          type="button" 
+          id="btn-tab-register" 
+          onclick="switchAuthTab('register')"
+          class="flex-1 py-2.5 rounded-xl text-center text-xs font-bold uppercase transition-all text-slate-500 hover:text-slate-800 dark:text-slate-400 dark:hover:text-white"
+        >
+          🌱 Create Account
+        </button>
+      </div>
+
+      <!-- pane 1: SIGN IN (LOGIN) -->
+      <div id="auth-login-pane" class="space-y-4 relative z-10 mt-6 block">
+        <!-- Inside Sign In: Choose Role to configure autofill assistant -->
+        <div class="flex bg-slate-50 dark:bg-slate-800 p-1 rounded-xl border border-slate-100 dark:border-slate-800/80">
+          <button 
+            type="button" 
+            id="btn-switch-school" 
+            onclick="toggleLoginPortalMode('school')"
+            class="flex-1 py-2 rounded-lg text-center text-[11px] font-bold uppercase transition-all bg-white dark:bg-slate-900 text-slate-900 dark:text-white shadow-sm border border-slate-200/20"
+          >
+            🎓 School HM
+          </button>
+          <button 
+            type="button" 
+            id="btn-switch-deo" 
+            onclick="toggleLoginPortalMode('deo')"
+            class="flex-1 py-2 rounded-lg text-center text-[11px] font-bold uppercase transition-all text-slate-400 hover:text-slate-700 dark:text-slate-500 dark:hover:text-slate-300"
+          >
+            💼 District DEO
+          </button>
+        </div>
+
+        <!-- Quick Finder Assistant Container -->
+        <div id="school-assistant-section" class="p-4 bg-slate-50 dark:bg-slate-800/40 rounded-xl border border-slate-100 dark:border-slate-800/80 relative z-10 mt-4">
+          <h3 id="assistant-header-text" class="text-[11px] font-bold uppercase tracking-wider text-slate-400 mb-2 flex items-center gap-1.5">
+            <span class="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse"></span>
+            Dynamic Demo Autofill Assistant
+          </h3>
+          
+          <div id="school-select-grid" class="grid grid-cols-1 md:grid-cols-2 gap-3">
+            <div>
+              <label class="block text-[10px] font-bold uppercase text-slate-500 mb-0.5">1. School / Institution Type</label>
+              <select id="select-school-type" class="w-full p-2 bg-white dark:bg-slate-900 text-slate-800 dark:text-white rounded-lg border border-slate-200 dark:border-slate-700 text-[11px] focus:ring-2 focus:ring-indigo-500 focus:outline-none">
+                <option value="government">Government School</option>
+                <option value="zilla-parishad">Zilla Parishad School</option>
+                <option value="municipal">Municipal School</option>
+                <option value="aided">Aided School</option>
+              </select>
+            </div>
+            
+            <div id="level-selection-container">
+              <label class="block text-[10px] font-bold uppercase text-slate-500 mb-0.5">2. Level Category</label>
+              <select id="select-school-level" class="w-full p-2 bg-white dark:bg-slate-900 text-slate-800 dark:text-white rounded-lg border border-slate-200 dark:border-slate-700 text-[11px] focus:ring-2 focus:ring-indigo-500 focus:outline-none">
+                <option value="primary">Primary (1 - 5)</option>
+                <option value="upper-primary">Upper Primary (6 - 8)</option>
+                <option value="high">High School (6 - 10)</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="mt-3 pt-2.5 border-t border-slate-200/50 dark:border-slate-800/50 flex flex-col sm:flex-row items-center justify-between gap-2.5 bg-white/60 dark:bg-slate-900/30 p-2 rounded-lg">
+            <div class="text-left font-mono">
+              <span class="text-[9px] text-slate-400 block font-bold uppercase">Dynamic Demo Account</span>
+              <span id="label-passkey-hint" class="font-mono text-xs font-bold text-indigo-600 dark:text-indigo-400">GOV15</span>
+            </div>
+            <button 
+              type="button" 
+              id="btn-autofill-login" 
+              class="px-3 py-1.5 bg-indigo-600 hover:bg-indigo-700 active:scale-95 text-white text-[10px] font-bold uppercase tracking-wider rounded-lg transition duration-150 flex items-center gap-1 shadow"
+            >
+              ⚡ Fill Demo Username
+            </button>
+          </div>
+          <p class="mt-2 text-[10px] text-slate-400">Register a new account via <strong>Create Account</strong>, or set <code class="font-mono">DEMO_PASSWORD</code> in <code class="font-mono">.env</code> for local demo accounts.</p>
+        </div>
+
+        <!-- Credentials Form -->
+        <form id="login-form-submit" class="mt-4 space-y-3">
+          <div>
+            <label class="block text-[10px] font-bold uppercase tracking-wider text-slate-400 mb-1" for="login-username">Username</label>
+            <input 
+              type="text" 
+              id="login-username" 
+              placeholder="e.g. GOV15, DEO303 or chosen sign-up name" 
+              class="w-full px-4 py-2.5 bg-slate-50 dark:bg-slate-800/50 text-slate-900 dark:text-white rounded-xl border border-slate-200 dark:border-slate-700/80 text-xs font-semibold focus:outline-none focus:ring-2 focus:ring-indigo-500 transition duration-150" 
+              required
+            >
+          </div>
+
+          <div>
+            <label class="block text-[10px] font-bold uppercase tracking-wider text-slate-400 mb-1" for="login-password">Password</label>
+            <input 
+              type="password" 
+              id="login-password" 
+              placeholder="•••••••• (Enter your account password)" 
+              class="w-full px-4 py-2.5 bg-slate-50 dark:bg-slate-800/50 text-slate-900 dark:text-white rounded-xl border border-slate-200 dark:border-slate-700/80 text-xs font-semibold focus:outline-none focus:ring-2 focus:ring-indigo-500 transition duration-150" 
+              required
+            >
+          </div>
+
+          <div id="login-admin-name-wrapper" class="hidden">
+            <label class="block text-[10px] font-bold uppercase tracking-wider text-slate-400 mb-1" for="login-admin-name">Your Visual Sub-Identity (Optional)</label>
+            <input 
+              type="text" 
+              id="login-admin-name" 
+              placeholder="Name of school operator/helper currently logging in" 
+              class="w-full px-4 py-2.5 bg-slate-50 dark:bg-slate-800/50 text-slate-900 dark:text-white rounded-xl border border-slate-200 dark:border-slate-700/80 text-xs font-semibold focus:outline-none focus:ring-2 focus:ring-indigo-500 transition duration-150" 
+            >
+          </div>
+
+          <button 
+            type="submit" 
+            class="w-full py-3.5 mt-2 bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold text-xs uppercase tracking-widest rounded-xl transition duration-150 btn-animate shrink-0 shadow-lg shadow-emerald-700/20"
+          >
+            Access Secured MDM Dashboard ⚙️
+          </button>
+        </form>
+      </div>
+
+      <!-- pane 2: RE-REGISTER / SIGN UP (hidden by default) -->
+      <div id="auth-register-pane" class="space-y-4 relative z-10 mt-6 hidden text-left">
+        <form id="register-form-submit" class="space-y-3">
+          <!-- Full Name -->
+          <div>
+            <label class="block text-[10px] font-bold uppercase tracking-wider text-slate-400 mb-1" for="reg-name">Your Full Name (Executive Name)</label>
+            <input 
+              type="text" 
+              id="reg-name" 
+              placeholder="e.g. Mrs. Srimati S. Roy" 
+              class="w-full px-4 py-2.5 bg-slate-50 dark:bg-slate-800/50 text-slate-900 dark:text-white rounded-xl border border-slate-200 dark:border-slate-700/80 text-xs font-semibold focus:outline-none focus:ring-2 focus:ring-indigo-500 transition duration-150" 
+              required
+            >
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+            <!-- Username -->
+            <div>
+              <label class="block text-[10px] font-bold uppercase tracking-wider text-slate-400 mb-1" for="reg-username">Username</label>
+              <input 
+                type="text" 
+                id="reg-username" 
+                placeholder="Unique login name" 
+                class="w-full px-4 py-2.5 bg-slate-50 dark:bg-slate-800/50 text-slate-900 dark:text-white rounded-xl border border-slate-200 dark:border-slate-700/80 text-xs font-semibold focus:outline-none focus:ring-2 focus:ring-indigo-500 transition duration-150" 
+                required
+              >
+            </div>
+            <!-- Password -->
+            <div>
+              <label class="block text-[10px] font-bold uppercase tracking-wider text-slate-400 mb-1" for="reg-password">Password</label>
+              <input 
+                type="password" 
+                id="reg-password" 
+                placeholder="Choose secret code" 
+                class="w-full px-4 py-2.5 bg-slate-50 dark:bg-slate-800/50 text-slate-900 dark:text-white rounded-xl border border-slate-200 dark:border-slate-700/80 text-xs font-semibold focus:outline-none focus:ring-2 focus:ring-indigo-500 transition duration-150" 
+                required
+              >
+            </div>
+          </div>
+
+          <!-- Select Role -->
+          <div>
+            <label class="block text-[10px] font-bold uppercase tracking-wider text-slate-400 mb-1">Your Professional Role</label>
+            <div class="flex gap-3">
+              <label class="flex-1 flex items-center justify-center gap-2 p-2.5 bg-slate-50 dark:bg-slate-800/40 rounded-xl border border-slate-200 dark:border-slate-700 cursor-pointer text-xs font-semibold select-none">
+                <input type="radio" name="reg-role" value="school" checked onchange="toggleRegRoleFields('school')">
+                <span>🏫 HM / Principal</span>
+              </label>
+              <label class="flex-1 flex items-center justify-center gap-2 p-2.5 bg-slate-50 dark:bg-slate-800/40 rounded-xl border border-slate-200 dark:border-slate-700 cursor-pointer text-xs font-semibold select-none">
+                <input type="radio" name="reg-role" value="officer" onchange="toggleRegRoleFields('officer')">
+                <span>💼 Officer (DEO)</span>
+              </label>
+            </div>
+          </div>
+
+          <!-- School Specific Register fields -->
+          <div id="reg-school-details-pane" class="space-y-3 pt-1">
+            <div class="border-t border-slate-100 dark:border-slate-800/60 my-2"></div>
+            
+            <!-- Link to existing school vs new school -->
+            <div>
+              <label class="block text-[10px] font-bold uppercase tracking-wider text-slate-400 mb-1">Select / Link Your School</label>
+              <select 
+                id="reg-school-select" 
+                onchange="toggleRegNewSchoolFields(this.value)"
+                class="w-full p-2.5 bg-slate-50 dark:bg-slate-800/50 text-slate-900 dark:text-white rounded-xl border border-slate-200 dark:border-slate-700/80 text-[11px] font-semibold focus:outline-none focus:ring-2 focus:ring-indigo-500 transition duration-150"
+              >
+                <!-- Filled dynamically by JavaScript with pre-populated district schools -->
+                <option value="GOV-PRI-201">Government School - Primary (1-5)</option>
+                <option value="ZP-UPR-302">Zilla Parishad School - Upper Primary (6-8)</option>
+                <option value="MUN-HGH-403">Municipal School - High School (6-10)</option>
+                <option value="AID-PRI-501">Aided School - Primary (1-5)</option>
+                <option value="__NEW_SCHOOL__">➕ REGISTER A NEW SCHOOL & INITIALIZE INVENTORY...</option>
+              </select>
+            </div>
+
+            <!-- New School details (conditional) -->
+            <div id="reg-new-school-fields" class="hidden space-y-3 bg-slate-50 dark:bg-slate-800/40 p-3.5 rounded-xl border border-dashed border-slate-200 dark:border-slate-700">
+              <h4 class="text-[10px] font-bold uppercase text-indigo-500">Register New School Details</h4>
+              
+              <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+                <div>
+                  <label class="block text-[9px] font-bold uppercase text-slate-400 mb-0.5" for="reg-new-school-name">School Name</label>
+                  <input type="text" id="reg-new-school-name" placeholder="e.g. Government School - GPS East" class="w-full px-3 py-1.5 bg-white dark:bg-slate-900 text-slate-900 dark:text-white text-[11px] rounded-lg border border-slate-200 dark:border-slate-700 focus:outline-none">
+                </div>
+                <div>
+                  <label class="block text-[9px] font-bold uppercase text-slate-400 mb-0.5" for="reg-new-school-code">Unique School Code</label>
+                  <input type="text" id="reg-new-school-code" placeholder="e.g. GOV-PRI-045" class="w-full px-3 py-1.5 bg-white dark:bg-slate-900 font-mono text-slate-900 dark:text-white text-[11px] rounded-lg border border-slate-200 dark:border-slate-700 focus:outline-none uppercase">
+                </div>
+              </div>
+
+              <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+                <div>
+                  <label class="block text-[9px] font-bold uppercase text-slate-400 mb-0.5" for="reg-new-school-category">Category Level</label>
+                  <select id="reg-new-school-category" class="w-full p-1.5 bg-white dark:bg-slate-900 text-slate-900 dark:text-white text-[11px] rounded-lg border border-slate-200 dark:border-slate-700">
+                    <option value="Primary (Class 1-5)">Primary (Class 1-5)</option>
+                    <option value="Upper Primary (Class 6-8)">Upper Primary (Class 6-8)</option>
+                    <option value="High School (Class 6-10)">High School (Class 6-10)</option>
+                  </select>
+                </div>
+                <div>
+                  <label class="block text-[9px] font-bold uppercase text-slate-400 mb-0.5" for="reg-new-school-location">Location Block</label>
+                  <input type="text" id="reg-new-school-location" placeholder="e.g. Rural Mandal Complex Block-M" class="w-full px-3 py-1.5 bg-white dark:bg-slate-900 text-slate-900 dark:text-white text-[11px] rounded-lg border border-slate-200 dark:border-slate-700 focus:outline-none">
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <button 
+            type="submit" 
+            class="w-full py-3.5 mt-2 bg-indigo-600 hover:bg-indigo-700 text-white font-extrabold text-xs uppercase tracking-widest rounded-xl transition duration-150 btn-animate shrink-0 shadow-lg shadow-indigo-700/20"
+          >
+            Create Permanent Account & Access Hub ⚙️
+          </button>
+        </form>
+      </div>
+    </div>
+  </div>
+
+
+  <!-- ==========================================
+       2. RECONCILED DUAL-PANE INTERACTIVE SIDEBAR
+       ========================================== -->
+  <div id="sidebar-layout" class="hidden flex-1 flex flex-col md:flex-row">
+    
+    <!-- Left Navigation Column -->
+    <aside class="w-full md:w-64 bg-slate-900 dark:bg-slate-950 text-slate-100 border-r border-slate-800 flex flex-col justify-between no-print">
+      <div class="p-6">
+        <!-- Brand Signature -->
+        <div class="flex items-center gap-3">
+          <div class="p-1.5 bg-sky-600 rounded-lg">
+            <svg class="w-5 h-5 text-white" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 21a9.004 9.004 0 008.716-6.747M12 21a9.004 9.004 0 01-8.716-6.747M12 21c2.485 0 4.5-4.03 4.5-9S14.485 3 12 3m0 18c-2.485 0-4.5-4.03-4.5-9S9.515 3 12 3m0 0a8.997 8.997 0 017.843 4.582M12 3a8.997 8.997 0 00-7.843 4.582m15.686 0A11.953 11.953 0 0112 10.5c-2.998 0-5.74-1.1-7.843-2.918m15.686 0A8.959 8.959 0 0121 12c0 .778-.099 1.533-.284 2.253m0 0A17.919 17.919 0 0112 16.5c-3.162 0-6.133-.815-8.716-2.247m0 0A9.015 9.015 0 013 12c0-.778.099-1.533.284-2.253m0 0L21 12" />
+            </svg>
+          </div>
+          <div>
+            <h2 class="text-xs font-bold uppercase tracking-wider text-slate-100">National MDM</h2>
+            <span class="text-[9px] text-sky-400 font-mono tracking-widest font-semibold">STATUS HUB</span>
+          </div>
+        </div>
+
+        <!-- Navigation Links Groups -->
+        <nav class="mt-8 space-y-1.5">
+          
+          <!-- Unified User Dashboard (Context Aware) -->
+          <button 
+            data-tab="tab-dashboard" 
+            class="nav-nav-item w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-xs font-bold transition-all"
+          >
+            <i data-lucide="layout-dashboard" class="w-4 h-4"></i> Dashboard
+          </button>
+
+          <!-- School Only Tabs -->
+          <div class="school-only-nav space-y-1.5">
+            <span class="text-[9px] font-bold text-slate-500 block pt-4 pb-1 px-3 uppercase tracking-wider">Entries & Records</span>
+            
+            <button data-tab="tab-meals" class="nav-nav-item w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-xs font-bold transition-all text-sky-100 hover:bg-sky-900">
+              <i data-lucide="utensils-cross-hair" class="w-4 h-4"></i> Meal Logging
+            </button>
+
+            <button data-tab="tab-stock" class="nav-nav-item w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-xs font-bold transition-all text-sky-100 hover:bg-sky-900">
+              <i data-lucide="box" class="w-4 h-4"></i> Stock Inventory
+            </button>
+
+            <button data-tab="tab-expenses" class="nav-nav-item w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-xs font-bold transition-all text-sky-100 hover:bg-sky-900">
+              <i data-lucide="indian-rupee" class="w-4 h-4"></i> Expenses Ledger
+            </button>
+
+            <button data-tab="tab-photos" class="nav-nav-item w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-xs font-bold transition-all text-sky-100 hover:bg-sky-900">
+              <i data-lucide="camera" class="w-4 h-4"></i> Evidence Gallery
+            </button>
+          </div>
+
+          <!-- Officer Inspection Tabs -->
+          <div class="officer-only-nav space-y-1.5">
+            <span class="text-[9px] font-bold text-slate-500 block pt-4 pb-1 px-3 uppercase tracking-wider">Officer Desk</span>
+            
+            <button data-tab="tab-monitoring" class="nav-nav-item w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-xs font-bold transition-all text-sky-100 hover:bg-sky-900">
+              <i data-lucide="search-code" class="w-4 h-4"></i> District Monitor
+            </button>
+          </div>
+
+          <!-- Cross Role Common Functions -->
+          <span class="text-[9px] font-bold text-slate-500 block pt-4 pb-1 px-3 uppercase tracking-wider">Services</span>
+
+          <button data-tab="tab-complaints" class="nav-nav-item w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-xs font-bold transition-all text-sky-100 hover:bg-sky-900">
+            <i data-lucide="help-circle" class="w-4 h-4"></i> Grievance Tickets
+          </button>
+
+          <button data-tab="tab-reports" class="school-only-nav nav-nav-item w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-xs font-bold transition-all text-sky-100 hover:bg-sky-900">
+            <i data-lucide="file-spreadsheet" class="w-4 h-4"></i> Auditable Reports
+          </button>
+
+
+
+        </nav>
+      </div>
+
+      <!-- Quick Session Switcher Info -->
+      <div class="p-6 border-t border-slate-800">
+        <div class="flex items-center gap-3">
+          <div class="w-8 h-8 rounded-full bg-slate-800 flex items-center justify-center font-bold text-xs text-sky-400 border border-slate-700">
+            P
+          </div>
+          <div class="flex-1 overflow-hidden">
+            <h4 id="profile-bar-name" class="text-xs font-bold text-slate-100 truncate">Advisory Panel</h4>
+            <span id="profile-bar-role" class="text-[9px] text-slate-400 block font-mono truncate">Administrator</span>
+          </div>
+        </div>
+        <button 
+          id="logout-profile-btn" 
+          class="w-full mt-4 py-2 bg-slate-800 hover:bg-rose-950/40 text-slate-300 hover:text-rose-400 text-[11px] font-extrabold uppercase transition rounded-lg"
+        >
+          Exit Session
+        </button>
+      </div>
+    </aside>
+
+    <!-- Right Primary Panel Container -->
+    <main class="flex-1 min-w-0 flex flex-col md:h-screen overflow-y-auto bg-slate-50 dark:bg-slate-900">
+      
+      <!-- Top Dynamic Context Header -->
+      <header class="bg-white border-b border-slate-200 dark:bg-slate-950 dark:border-slate-800 p-4 px-6 flex justify-between items-center no-print">
+        <div>
+          <h3 id="user-display-name" class="text-xs font-extrabold text-slate-800 dark:text-white uppercase tracking-wider">GPS Main Administrator</h3>
+          <p id="user-display-subtitle" class="text-[10px] text-slate-400 font-bold mt-0.5">Government Primary School Center</p>
+        </div>
+
+        <div class="flex items-center gap-4">
+          <!-- Active Operator Identity Display on Top Right -->
+          <div class="text-right flex flex-col justify-center items-end border-r border-slate-200 pr-4 dark:border-slate-800">
+            <span class="text-[9px] text-emerald-600 dark:text-emerald-400 font-bold uppercase tracking-wider flex items-center gap-1">
+              <span class="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse"></span> Active Operator
+            </span>
+            <span id="header-admin-identity" class="text-xs font-extrabold text-slate-800 dark:text-white font-serif italic text-emerald-700 dark:text-emerald-400">Principal Srimati S. Roy</span>
+          </div>
+
+          <!-- Light/Dark Mode Switcher -->
+          <button id="theme-toggle-btn" class="p-2 border border-slate-200 rounded-lg dark:border-slate-850 hover:bg-slate-50/50 dark:hover:bg-slate-800 text-slate-500" title="Switch Scheme Theme">
+            <i data-lucide="sun-moon" class="w-4.5 h-4.5"></i>
+          </button>
+        </div>
+      </header>
+
+      <!-- Panel Target Views Body -->
+      <div class="p-6 md:p-8 space-y-8 flex-1 main-content-layout">
+
+        <!-- ==========================================
+             A. TAB MODULE: COHORT OVERVIEW DASHBOARD
+             ========================================== -->
+        <div id="tab-dashboard" class="hidden space-y-6 flex flex-col gap-6">
+          <!-- School-specific view container -->
+          <div id="school-dashboard-content" class="space-y-6">
+            <div class="flex justify-between items-center">
+              <div>
+                <h2 class="text-xl font-extrabold tracking-tight">System Dashboard</h2>
+                <p class="text-xs text-slate-500">Live operational telemetry indicators at a glance.</p>
+              </div>
+            </div>
+
+            <!-- Highlight Cards -->
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+
+              <div class="p-5 bg-white border border-slate-200 dark:bg-slate-950 dark:border-slate-800 rounded-2xl flex items-center gap-4">
+                <div class="p-3 bg-emerald-50 dark:bg-emerald-950 rounded-xl">
+                  <i data-lucide="users" class="w-5 h-5 text-emerald-600 dark:text-emerald-450"></i>
+                </div>
+                <div>
+                  <span class="text-[10px] text-slate-400 block font-bold uppercase tracking-wider">Served Students</span>
+                  <span id="dash-stat-served" class="text-xl font-extrabold font-mono text-slate-950 dark:text-white">0</span>
+                </div>
+              </div>
+
+              <div class="p-5 bg-white border border-slate-200 dark:bg-slate-950 dark:border-slate-800 rounded-2xl flex items-center gap-4">
+                <div class="p-3 bg-amber-50 dark:bg-amber-950 rounded-xl">
+                  <i data-lucide="indian-rupee" class="w-5 h-5 text-amber-600 dark:text-amber-450"></i>
+                </div>
+                <div>
+                  <span class="text-[10px] text-slate-400 block font-bold uppercase tracking-wider">Total Cash Spent</span>
+                  <span id="dash-stat-spent" class="text-xl font-extrabold font-mono text-slate-950 dark:text-white">₹0</span>
+                </div>
+              </div>
+
+              <div class="p-5 bg-white border border-slate-200 dark:bg-slate-950 dark:border-slate-800 rounded-2xl flex items-center gap-4">
+                <div class="p-3 bg-teal-50 dark:bg-teal-950 rounded-xl">
+                  <i data-lucide="clipboard-check" class="w-5 h-5 text-teal-600 dark:text-teal-400"></i>
+                </div>
+                <div>
+                  <span class="text-[10px] text-slate-400 block font-bold uppercase tracking-wider">Resolved Grievance</span>
+                  <span id="dash-stat-resolved" class="text-xl font-extrabold font-mono text-slate-950 dark:text-white">0 / 0</span>
+                </div>
+              </div>
+
+            </div>
+
+            <!-- Alert Notices Center & Critical Safety Blocks -->
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+              
+              <div class="lg:col-span-1 p-5 bg-white border border-slate-200 dark:bg-slate-950 dark:border-slate-800 rounded-2xl flex flex-col justify-between">
+                <div>
+                  <h3 class="text-xs font-bold uppercase text-slate-400 tracking-wider">Stock & Safety Advisories</h3>
+                  <p class="text-[11px] text-slate-500 mt-1 max-w-xs">Low stock balances triggers alarms on regional dash.</p>
+                  <div id="dash-alert-container" class="mt-4 space-y-3">
+                    <!-- JS Injection -->
+                  </div>
+                </div>
+              </div>
+
+              <!-- Charting Visual Graphs -->
+              <div class="lg:col-span-2 p-5 bg-white border border-slate-200 dark:bg-slate-950 dark:border-slate-800 rounded-2xl flex flex-col justify-between">
+                <div>
+                  <h3 class="text-xs font-bold uppercase text-slate-400 tracking-wider">Meal Distributions and Attendance Progress</h3>
+                  <div class="h-64 mt-4 flex items-center justify-center">
+                    <canvas id="chart-attendance-performance" class="max-h-full"></canvas>
+                  </div>
+                </div>
+              </div>
+
+            </div>
+
+            <!-- Today's Meal Nutrition Tracker Panel -->
+            <div id="hm-nutrition-panel" class="p-5 bg-white border border-slate-200 dark:bg-slate-950 dark:border-slate-800 rounded-2xl shadow-sm">
+              <!-- Dynamically populated by JS based on today's logged meal menu -->
+            </div>
+
+            <!-- Bottom Columns: Stock bars and Timelines -->
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 mt-6">
+              
+              <div class="p-5 bg-white border border-slate-200 dark:bg-slate-950 dark:border-slate-800 rounded-2xl shadow-sm">
+                <h3 class="text-xs font-bold uppercase text-slate-400 tracking-wider mb-4">Stock Commodity Quantities (kg/liters)</h3>
+                <div class="h-64">
+                  <canvas id="chart-stock-distribution"></canvas>
+                </div>
+              </div>
+
+              <div class="p-5 bg-white border border-slate-200 dark:bg-slate-950 dark:border-slate-800 rounded-2xl shadow-sm flex flex-col">
+                <h3 class="text-xs font-bold uppercase text-slate-400 tracking-wider mb-4">Chronological Feed Activities</h3>
+                <div id="dash-activity-timeline" class="space-y-4 overflow-y-auto max-h-64">
+                  <!-- JS Timeline -->
+                </div>
+              </div>
+
+            </div>
+          </div>
+
+          <!-- DEO Officer dashboard container: requested by user -->
+          <div id="deo-dashboard-content" class="hidden space-y-6">
+            <div class="flex justify-between items-center pb-2">
+              <div>
+                <h2 class="text-xl font-extrabold tracking-tight text-slate-900 dark:text-white">Directorate Overview Dashboard</h2>
+                <p class="text-xs text-slate-500">Consolidated live regional audit statistics for all institutions</p>
+              </div>
+              <div class="text-right">
+                <span class="inline-flex items-center gap-1.5 px-3 py-1 bg-sky-50 dark:bg-sky-950 border border-sky-100 dark:border-sky-900 rounded-full text-[10.5px] font-extrabold text-sky-700 dark:text-sky-350 tracking-wider uppercase">
+                  <span class="w-1.5 h-1.5 rounded-full bg-sky-500 animate-pulse"></span> District Ledger Online
+                </span>
+              </div>
+            </div>
+
+            <!-- Quick Stats Row tailored for DEO -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+              <div class="p-5 bg-white border border-slate-200 dark:bg-slate-955 dark:border-slate-800 rounded-2xl shadow-sm">
+                <span class="text-[9px] text-slate-400 block font-bold uppercase tracking-wider">In-District Centers</span>
+                <div class="flex items-baseline gap-1 mt-1 justify-between">
+                  <span class="text-2xl font-black text-slate-800 dark:text-white">12</span>
+                  <span class="text-[9px] bg-sky-150 text-sky-800 dark:bg-sky-950/45 dark:text-sky-400 font-extrabold p-0.5 px-2 rounded-md font-mono">MDM REGISTRY</span>
+                </div>
+              </div>
+              <div class="p-5 bg-white border border-slate-200 dark:bg-slate-955 dark:border-slate-800 rounded-2xl shadow-sm">
+                <span class="text-[9px] text-slate-400 block font-bold uppercase tracking-wider">Average District Attendance</span>
+                <div class="flex items-baseline gap-1 mt-1 justify-between">
+                  <span class="text-2xl font-black text-emerald-600 dark:text-emerald-400">93.4%</span>
+                  <span class="text-[10px] text-emerald-505 font-bold font-mono">✓ High</span>
+                </div>
+              </div>
+              <div class="p-5 bg-white border border-slate-200 dark:bg-slate-955 dark:border-slate-800 rounded-2xl shadow-sm">
+                <span class="text-[9px] text-slate-400 block font-bold uppercase tracking-wider">Pending Claims Verification</span>
+                <div class="flex items-baseline gap-1 mt-1 justify-between">
+                  <span id="deo-dashboard-pending-claims" class="text-2xl font-black text-amber-600 dark:text-amber-400">0</span>
+                  <span class="text-[10px] text-slate-400 font-bold font-mono">Vouchers</span>
+                </div>
+              </div>
+              <div class="p-5 bg-white border border-slate-200 dark:bg-slate-955 dark:border-slate-800 rounded-2xl shadow-sm">
+                <span class="text-[9px] text-slate-400 block font-bold uppercase tracking-wider">Helper Minimum Wages Paid</span>
+                <div class="flex items-baseline gap-1 mt-1 justify-between">
+                  <span class="text-2xl font-black text-indigo-605 dark:text-indigo-400">₹36,000</span>
+                  <span class="text-[10px] text-indigo-500 font-bold font-mono">Disbursed</span>
+                </div>
+              </div>
+            </div>
+
+            <!-- Commissionerate submission desk row -->
+            <div class="p-5.5 bg-slate-900 border border-indigo-900/55 rounded-2xl text-white shadow-xl flex flex-col md:flex-row justify-between items-stretch md:items-center gap-6 relative overflow-hidden bg-[radial-gradient(ellipse_at_top_right,_var(--tw-gradient-stops))] from-indigo-950 via-slate-900 to-slate-950">
+              <div class="space-y-1.5 text-left max-w-3xl">
+                <span class="inline-flex px-2.5 py-0.5 bg-indigo-500/20 text-indigo-300 border border-indigo-500/20 font-bold rounded-full text-[9px] uppercase tracking-wider">
+                  Commissionerate Compliance Desk
+                </span>
+                <h3 class="text-base font-extrabold tracking-tight text-white font-display">
+                  Live Consolidated Expenses of Nearby Schools
+                </h3>
+                <p class="text-[11px] text-slate-300 leading-relaxed font-light">
+                  <strong class="text-emerald-400 font-bold block mb-1">Total Expenses of Nearby Schools:</strong>
+                  This console displays the live aggregated operational, supplies, and helpers salary expenditures calculated from all school centers within your regional jurisdiction. Verify ledger compositions or download transaction certificates for local records.
+                </p>
+              </div>
+              
+              <div class="shrink-0 flex flex-col sm:flex-row items-stretch sm:items-center gap-4 bg-slate-950/60 p-4 rounded-2xl border border-slate-800/80">
+                <div class="text-left font-mono pr-2">
+                  <span class="text-[9px] text-indigo-305 block font-bold uppercase tracking-wider">Total Expenses of Nearby Schools</span>
+                  <span id="deo-dashboard-overall-expenses-sum" class="text-xl font-black text-emerald-400">₹0.00</span>
+                </div>
+                <button 
+                  id="btn-submit-commissionerate-dashboard"
+                  onclick="submitToCommissionerateOffice()"
+                  class="px-5 py-3 bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-extrabold uppercase text-[11px] tracking-wider rounded-xl transition duration-150 flex items-center gap-2 shadow-lg hover:shadow-emerald-500/20 justify-center cursor-pointer shrink-0"
+                >
+                  <span>Submit to Commissionerate Office 🚀</span>
+                </button>
+              </div>
+            </div>
+
+            <!-- Location and school list requested by User -->
+            <div class="space-y-4">
+              <div class="flex justify-between items-center">
+                <h3 class="text-xs font-bold uppercase tracking-wider text-slate-400">Locations of Nearby Supervising Schools (Distance & Headmaster Directory)</h3>
+                <span class="text-[10px] bg-slate-100 dark:bg-slate-800 p-1 px-2 rounded-lg text-slate-500 font-mono">Live District Registries</span>
+              </div>
+              
+              <!-- Container for JavaScript injection inside the dashboard -->
+              <div id="deo-dashboard-schools-grid" class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <!-- Javascript rendered school cards -->
+              </div>
+            </div>
+          </div>
+        </div>
+
+
+        <!-- ==========================================
+             B. TAB MODULE: DISH LOGGING / MEAL ENTRIES
+             ========================================== -->
+        <div id="tab-meals" class="hidden space-y-6">
+          <div class="flex justify-between items-center border-b border-slate-200 pb-4 dark:border-slate-800">
+            <div>
+              <h2 class="text-xl font-extrabold tracking-tight">Daily Meal Entry Register</h2>
+              <p class="text-xs text-slate-500">Provide precise student counts and daily menu recipes. Stock is auto-deducted.</p>
+            </div>
+          </div>
+
+          <!-- Official Government Weekly Menu Schedule Mandate Reference Panel -->
+          <div class="p-4 bg-sky-50 dark:bg-sky-950/30 border border-sky-200 dark:border-sky-800/60 rounded-2xl">
+            <div class="flex items-center gap-2 mb-3">
+              <span class="p-1.5 bg-sky-600 text-white rounded-lg text-xs">🏛️</span>
+              <div>
+                <h3 class="text-xs font-extrabold text-sky-900 dark:text-sky-200 uppercase tracking-wider">Official Government Mandated Weekly Menu Schedule</h3>
+                <p class="text-[10px] text-sky-700 dark:text-sky-400">Click any day below to instantly auto-fill today's meal log recipe.</p>
+              </div>
+            </div>
+            <div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-2.5">
+              <div onclick="fillGovtMenu('Monday')" class="p-2.5 bg-white dark:bg-slate-900 border border-sky-100 dark:border-slate-800 rounded-xl hover:border-sky-400 hover:shadow-sm cursor-pointer transition-all group">
+                <span class="text-[10px] font-extrabold text-sky-700 dark:text-sky-300 block mb-1 group-hover:text-sky-600">Monday</span>
+                <p class="text-[10px] text-slate-600 dark:text-slate-300 leading-snug">fortified rice+green leafy dal+boiled egg+chikki</p>
+              </div>
+              <div onclick="fillGovtMenu('Tuesday')" class="p-2.5 bg-white dark:bg-slate-900 border border-sky-100 dark:border-slate-800 rounded-xl hover:border-sky-400 hover:shadow-sm cursor-pointer transition-all group">
+                <span class="text-[10px] font-extrabold text-sky-700 dark:text-sky-300 block mb-1 group-hover:text-sky-600">Tuesday</span>
+                <p class="text-[10px] text-slate-600 dark:text-slate-300 leading-snug">rice+egg curry+dal+rasam+ragi jaava</p>
+              </div>
+              <div onclick="fillGovtMenu('Wednesday')" class="p-2.5 bg-white dark:bg-slate-900 border border-sky-100 dark:border-slate-800 rounded-xl hover:border-sky-400 hover:shadow-sm cursor-pointer transition-all group">
+                <span class="text-[10px] font-extrabold text-sky-700 dark:text-sky-300 block mb-1 group-hover:text-sky-600">Wednesday</span>
+                <p class="text-[10px] text-slate-600 dark:text-slate-300 leading-snug">veg pulav+potato curry+boiled egg+chikki</p>
+              </div>
+              <div onclick="fillGovtMenu('Thursday')" class="p-2.5 bg-white dark:bg-slate-900 border border-sky-100 dark:border-slate-800 rounded-xl hover:border-sky-400 hover:shadow-sm cursor-pointer transition-all group">
+                <span class="text-[10px] font-extrabold text-sky-700 dark:text-sky-300 block mb-1 group-hover:text-sky-600">Thursday</span>
+                <p class="text-[10px] text-slate-600 dark:text-slate-300 leading-snug">rice+sambar+egg curry+Ragi jaava</p>
+              </div>
+              <div onclick="fillGovtMenu('Friday')" class="p-2.5 bg-white dark:bg-slate-900 border border-sky-100 dark:border-slate-800 rounded-xl hover:border-sky-400 hover:shadow-sm cursor-pointer transition-all group">
+                <span class="text-[10px] font-extrabold text-sky-700 dark:text-sky-300 block mb-1 group-hover:text-sky-600">Friday</span>
+                <p class="text-[10px] text-slate-600 dark:text-slate-300 leading-snug">Pulihora(lemon rice)+vegetable pickle+boiled egg+chikki</p>
+              </div>
+              <div onclick="fillGovtMenu('Saturday')" class="p-2.5 bg-white dark:bg-slate-900 border border-sky-100 dark:border-slate-800 rounded-xl hover:border-sky-400 hover:shadow-sm cursor-pointer transition-all group">
+                <span class="text-[10px] font-extrabold text-sky-700 dark:text-sky-300 block mb-1 group-hover:text-sky-600">Saturday</span>
+                <p class="text-[10px] text-slate-600 dark:text-slate-300 leading-snug">rice+Vegetable curry+rasam+ragi Java+sweet pongal</p>
+              </div>
+            </div>
+          </div>
+
+          <!-- Form Fields layout panels -->
+          <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+            
+            <div class="p-5 bg-white border border-slate-200 dark:bg-slate-950 dark:border-slate-800 rounded-2xl">
+              <h4 class="text-xs font-bold uppercase text-slate-400 block mb-4 tracking-wider">Log Today's Meal Dish</h4>
+              <form id="meal-entry-register-form" class="space-y-4">
+                <div>
+                  <label class="block text-[11px] font-bold text-slate-500 uppercase mb-1">Serving Date</label>
+                  <input type="date" id="meal-date" class="w-full p-2.5 bg-slate-50 border border-slate-200 dark:bg-slate-900 dark:border-slate-800 rounded-xl text-xs" required value="2026-06-06">
+                </div>
+
+                <div>
+                  <label class="block text-[11px] font-bold text-slate-500 uppercase mb-1">Age Section</label>
+                  <select id="meal-section" class="w-full p-2.5 bg-slate-50 border border-slate-200 dark:bg-slate-900 dark:border-slate-800 rounded-xl text-xs" required>
+                    <option>Primary (Class 1-5)</option>
+                    <option>Upper-Primary (Class 6-8)</option>
+                    <option>High School (Class 6-10)</option>
+                  </select>
+                </div>
+
+                <div class="grid grid-cols-2 gap-3">
+                  <div>
+                    <label class="block text-[11px] font-bold text-slate-500 uppercase mb-1">Present Students</label>
+                    <input type="number" id="meal-present" min="1" placeholder="140" class="w-full p-2.5 bg-slate-50 border border-slate-200 dark:bg-slate-900 dark:border-slate-800 rounded-xl text-xs text-center font-mono font-bold" required>
+                  </div>
+                  <div>
+                    <label class="block text-[11px] font-bold text-slate-500 uppercase mb-1">Meals Served</label>
+                    <input type="number" id="meal-served" min="1" placeholder="138" class="w-full p-2.5 bg-slate-50 border border-slate-200 dark:bg-slate-900 dark:border-slate-800 rounded-xl text-xs text-center font-mono font-bold" required>
+                  </div>
+                </div>
+
+                <!-- Live Meal Mismatch Red Warning Banner (Added as requested) -->
+                <div id="meal-mismatch-warning" class="hidden p-3 bg-red-550 border border-red-600 rounded-xl text-white text-[11px] font-bold flex items-start gap-2 animate-pulse mt-2">
+                  <span class="text-xs shrink-0 mt-0.5">⚠️</span>
+                  <div>
+                    <span class="block">RED ALERT: Meals Served is not equal to Present Students!</span>
+                    <span class="text-[9px] text-red-200 font-medium block mt-0.5">Compliance mandates that 100% of present students must be served. Unmatched records trigger automatic central audit flags.</span>
+                  </div>
+                </div>
+
+                <div>
+                  <div class="flex justify-between items-center mb-1">
+                    <label class="block text-[11px] font-bold text-slate-500 uppercase">Food Recipe Menu Cooked</label>
+                    <span class="text-[9px] font-extrabold text-sky-600 dark:text-sky-400">Auto-fills by Date</span>
+                  </div>
+                  <input type="text" id="meal-menu" placeholder="e.g. fortified rice+green leafy dal+boiled egg+chikki" class="w-full p-2.5 bg-slate-50 border border-slate-200 dark:bg-slate-900 dark:border-slate-800 rounded-xl text-xs font-medium mb-2" required>
+                  
+                  <div class="grid grid-cols-3 gap-1 pt-1 border-t border-slate-100 dark:border-slate-800">
+                    <button type="button" onclick="fillGovtMenu('Monday')" class="px-2 py-1 bg-slate-100 hover:bg-sky-100 dark:bg-slate-900 dark:hover:bg-sky-950/50 text-[9.5px] font-bold text-slate-600 dark:text-slate-300 hover:text-sky-700 dark:hover:text-sky-300 rounded-lg text-left truncate transition">Mon: Dal+Egg</button>
+                    <button type="button" onclick="fillGovtMenu('Tuesday')" class="px-2 py-1 bg-slate-100 hover:bg-sky-100 dark:bg-slate-900 dark:hover:bg-sky-950/50 text-[9.5px] font-bold text-slate-600 dark:text-slate-300 hover:text-sky-700 dark:hover:text-sky-300 rounded-lg text-left truncate transition">Tue: Egg Curry</button>
+                    <button type="button" onclick="fillGovtMenu('Wednesday')" class="px-2 py-1 bg-slate-100 hover:bg-sky-100 dark:bg-slate-900 dark:hover:bg-sky-950/50 text-[9.5px] font-bold text-slate-600 dark:text-slate-300 hover:text-sky-700 dark:hover:text-sky-300 rounded-lg text-left truncate transition">Wed: Pulav</button>
+                    <button type="button" onclick="fillGovtMenu('Thursday')" class="px-2 py-1 bg-slate-100 hover:bg-sky-100 dark:bg-slate-900 dark:hover:bg-sky-950/50 text-[9.5px] font-bold text-slate-600 dark:text-slate-300 hover:text-sky-700 dark:hover:text-sky-300 rounded-lg text-left truncate transition">Thu: Sambar</button>
+                    <button type="button" onclick="fillGovtMenu('Friday')" class="px-2 py-1 bg-slate-100 hover:bg-sky-100 dark:bg-slate-900 dark:hover:bg-sky-950/50 text-[9.5px] font-bold text-slate-600 dark:text-slate-300 hover:text-sky-700 dark:hover:text-sky-300 rounded-lg text-left truncate transition">Fri: Pulihora</button>
+                    <button type="button" onclick="fillGovtMenu('Saturday')" class="px-2 py-1 bg-slate-100 hover:bg-sky-100 dark:bg-slate-900 dark:hover:bg-sky-950/50 text-[9.5px] font-bold text-slate-600 dark:text-slate-300 hover:text-sky-700 dark:hover:text-sky-300 rounded-lg text-left truncate transition">Sat: Pongal</button>
+                  </div>
+                </div>
+
+                <div>
+                  <label class="block text-[11px] font-bold text-slate-500 uppercase mb-1">Auditor Remarks / Notes</label>
+                  <textarea id="meal-remarks" rows="2" placeholder="Quality checks, helpers status..." class="w-full p-2.5 bg-slate-50 border border-slate-200 dark:bg-slate-900 dark:border-slate-800 rounded-xl text-xs"></textarea>
+                </div>
+
+                <button type="submit" class="w-full py-2.5 bg-sky-600 hover:bg-sky-700 text-white font-extrabold uppercase text-[10px] tracking-wider rounded-xl shadow">
+                  Commit Record to Stock Ledger
+                </button>
+              </form>
+            </div>
+
+            <!-- Archive Data Table Log -->
+            <div class="lg:col-span-2 p-5 bg-white border border-slate-200 dark:bg-slate-950 dark:border-slate-800 rounded-2xl flex flex-col justify-between">
+              <div>
+                <h4 class="text-xs font-bold uppercase text-slate-400 block mb-4 tracking-wider">Disbursement Daily Log</h4>
+                <div class="overflow-x-auto">
+                  <table class="w-full text-left">
+                    <thead>
+                      <tr class="border-b border-slate-200 dark:border-slate-800 text-[10px] font-bold uppercase text-slate-400">
+                        <th class="pb-2.5">Date</th>
+                        <th class="pb-2.5">Category</th>
+                        <th class="pb-2.5">Present</th>
+                        <th class="pb-2.5">Served</th>
+                        <th class="pb-2.5">Dishes Served</th>
+                        <th class="pb-2.5 text-right">Delete Action</th>
+                      </tr>
+                    </thead>
+                    <tbody id="meals-table-body">
+                      <!-- Dynamically Populated -->
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+            </div>
+
+          </div>
+        </div>
+
+
+        <!-- ==========================================
+             C. TAB MODULE: STOCK BALANCES INVENTORY
+             ========================================== -->
+        <div id="tab-stock" class="hidden space-y-6">
+          <div class="flex justify-between items-center border-b border-slate-200 pb-4 dark:border-slate-800">
+            <div>
+              <h2 class="text-xl font-extrabold tracking-tight">Commodities Stock Inventory</h2>
+              <p class="text-xs text-slate-500">Live school food supplies storage, allotment tracking, and safety limits alarm.</p>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+            <!-- Left-hand Cards Grid (2/3 col) -->
+            <div class="lg:col-span-8">
+              <div id="stock-grid-container" class="grid grid-cols-1 sm:grid-cols-2 gap-6">
+                <!-- Inject card template files -->
+              </div>
+            </div>
+
+            <!-- Right-hand Manual Usage Console (1/3 col) -->
+            <div class="lg:col-span-4">
+              <div class="p-5 bg-white border border-slate-200 dark:bg-slate-950 dark:border-slate-800 rounded-2xl shadow-sm space-y-4">
+                <div>
+                  <h4 class="text-xs font-bold uppercase text-slate-400 block tracking-wider">Manual Usage Deduction Console</h4>
+                  <p class="text-[11px] text-slate-500 mt-1 leading-relaxed">Select specialized commodities or secondary supplies to log manual kitchen consumption based on daily usage.</p>
+                </div>
+
+                <form id="stock-consumption-form" class="space-y-4 pt-1">
+                  <div>
+                    <label class="block text-[10px] font-bold text-slate-500 uppercase mb-1">Deduct Asset / Item</label>
+                    <select id="deduct-stock-item" class="w-full p-2.5 bg-slate-50 border border-slate-200 dark:bg-slate-900 dark:border-slate-800 rounded-xl text-xs focus:ring-2 focus:ring-rose-500 focus:outline-none" required>
+                      <!-- Dynamically Loaded -->
+                    </select>
+                  </div>
+
+                  <div>
+                    <label id="deduct-stock-qty-label" class="block text-[10px] font-bold text-slate-500 uppercase mb-1">Deduction Quantity / Weight</label>
+                    <div class="relative flex items-center">
+                      <input type="number" step="0.1" id="deduct-stock-qty" placeholder="e.g. 5.5" class="w-full p-2.5 bg-slate-50 border border-slate-200 dark:bg-slate-900 dark:border-slate-800 font-mono text-center font-bold text-sm rounded-xl focus:ring-2 focus:ring-rose-500 focus:outline-none" required>
+                      <span id="deduct-unit-addon" class="absolute right-3 text-xs text-slate-400 font-bold font-mono">kg</span>
+                    </div>
+                  </div>
+
+                  <div>
+                    <label class="block text-[10px] font-bold text-slate-500 uppercase mb-1">Reason / Dining Session</label>
+                    <input type="text" id="deduct-stock-purpose" placeholder="e.g. Wednesday Lunch curry seasoning" class="w-full p-2.5 bg-slate-50 border border-slate-200 dark:bg-slate-900 dark:border-slate-800 rounded-xl text-xs focus:ring-2 focus:ring-rose-500 focus:outline-none" required>
+                  </div>
+
+                  <button type="submit" class="w-full py-2.5 bg-rose-600 hover:bg-rose-500 text-white font-extrabold uppercase text-[10px] tracking-wider rounded-xl transition duration-150 shadow-md shadow-rose-600/15">
+                    Deduct Stock Reserves ⚙️
+                  </button>
+                </form>
+              </div>
+            </div>
+          </div>
+        </div>
+
+
+        <!-- ==========================================
+             D. TAB MODULE: CASH BOOK AND EXPENSES
+             ========================================== -->
+        <div id="tab-expenses" class="hidden space-y-6">
+          <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center border-b border-slate-200 pb-4 dark:border-slate-800 gap-4">
+            <div>
+              <h2 class="text-xl font-extrabold tracking-tight">Financial ledger / Cash Book</h2>
+              <p class="text-xs text-slate-500">Log local purchases (Oil, vegetables, masalas, ingredients) and upload helper/cook wage disbursement vouchers.</p>
+            </div>
+            
+            <div class="flex items-center gap-3">
+              <span class="p-2 px-3 bg-emerald-100 dark:bg-emerald-950/40 text-emerald-850 dark:text-emerald-400 font-bold rounded-xl text-xs font-mono">
+                Total Expenses: <span id="exp-total-badge">₹0.00</span>
+              </span>
+            </div>
+          </div>
+
+          <!-- Section Selectors -->
+          <div class="flex p-1 bg-slate-100 dark:bg-slate-800/60 rounded-xl max-w-md">
+            <button 
+              id="btn-subtab-purchase" 
+              onclick="switchExpenseSubtab('purchase')"
+              class="flex-1 py-2 text-xs font-bold rounded-lg transition-all duration-150 bg-white dark:bg-slate-900 text-slate-800 dark:text-white shadow-sm"
+            >
+              🛒 Local Supply Procurements
+            </button>
+            <button 
+              id="btn-subtab-wages" 
+              onclick="switchExpenseSubtab('wages')"
+              class="flex-1 py-2 text-xs font-bold rounded-lg transition-all duration-150 text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-white"
+            >
+              🧑‍🍳 Helper & Cook Wage Vouchers
+            </button>
+          </div>
+
+          <!-- SUBTAB 1: SUPPLY PROCUREMENTS -->
+          <div id="subtab-purchase-container" class="space-y-6">
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+              
+              <div class="p-5 bg-white border border-slate-200 dark:bg-slate-950 dark:border-slate-800 rounded-2xl">
+                <h4 class="text-xs font-bold uppercase text-slate-400 block mb-4 tracking-wider">Register Bill / Expense</h4>
+                <form id="expense-addition-form" class="space-y-4">
+                  <div>
+                    <label class="block text-[11px] font-bold text-slate-500 uppercase mb-1">Billing Date</label>
+                    <input type="date" id="exp-date" class="w-full p-2.5 bg-slate-50 border border-slate-200 dark:bg-slate-900 dark:border-slate-800 rounded-xl text-xs shadow-sm" required value="2026-06-06">
+                  </div>
+
+                  <div>
+                    <label class="block text-[11px] font-bold text-slate-500 uppercase mb-1">Classification Type</label>
+                    <select id="exp-category" class="w-full p-2.5 bg-slate-50 border border-slate-200 dark:bg-slate-900 dark:border-slate-800 rounded-xl text-xs" required>
+                      <option>Vegetables Procurement (Local Helper Buy)</option>
+                      <option>Masalas & Condiments Procurement (Local helper buy)</option>
+                      <option>Refined Oil Purchase (Local Cook procurement)</option>
+                      <option>LPG Gas Cylinder Refilling (Subsidy Allotment)</option>
+                      <option>Kitchen Utensils Maintenance</option>
+                      <option>Water Cooler Maintenance</option>
+                    </select>
+                  </div>
+
+                  <div>
+                    <label class="block text-[11px] font-bold text-slate-500 uppercase mb-1">Voucher Particular Details</label>
+                    <input type="text" id="exp-particulars" placeholder="Market vendor bills, helpers grocery buy..." class="w-full p-2.5 bg-slate-50 border border-slate-200 dark:bg-slate-900 dark:border-slate-800 rounded-xl text-xs" required>
+                  </div>
+
+                  <div class="grid grid-cols-2 gap-3">
+                    <div>
+                      <label class="block text-[11px] font-bold text-slate-500 uppercase mb-1">Total Amount (₹)</label>
+                      <input type="number" step="0.01" id="exp-amount" placeholder="e.g. 1250" class="w-full p-2.5 bg-slate-50 border border-slate-200 dark:bg-slate-900 dark:border-slate-800 rounded-xl text-xs font-mono font-bold" required>
+                    </div>
+                    <div>
+                      <label class="block text-[11px] font-bold text-slate-500 uppercase mb-1">Bill/Voucher No</label>
+                      <input type="text" id="exp-bill-no" placeholder="e.g. OK-11234" class="w-full p-2.5 bg-slate-50 border border-slate-200 dark:bg-slate-900 dark:border-slate-800 rounded-xl text-xs font-mono">
+                    </div>
+                  </div>
+
+                  <button type="submit" class="w-full py-2.5 bg-indigo-600 hover:bg-indigo-700 text-white font-extrabold uppercase text-[10px] tracking-wider rounded-xl shadow btn-animate">
+                    Commit to Cash Book
+                  </button>
+                </form>
+              </div>
+
+              <!-- Cash register table log -->
+              <div class="lg:col-span-2 p-5 bg-white border border-slate-200 dark:bg-slate-950 dark:border-slate-800 rounded-2xl flex flex-col justify-between">
+                <div>
+                  <h4 class="text-xs font-bold uppercase text-slate-400 block mb-4 tracking-wider">Purchase Log & Bill Status</h4>
+                  <div class="overflow-x-auto">
+                    <table class="w-full text-left">
+                      <thead>
+                        <tr class="border-b border-slate-200 dark:border-slate-800 text-[10px] font-bold uppercase text-slate-400">
+                          <th class="pb-2.5">Date</th>
+                          <th class="pb-2.5">Category</th>
+                          <th class="pb-2.5">Particulars</th>
+                          <th class="pb-2.5">Amount (₹)</th>
+                          <th class="pb-2.5">Audit Status</th>
+                          <th class="pb-2.5 text-right">Action</th>
+                        </tr>
+                      </thead>
+                      <tbody id="expenses-table-body">
+                        <!-- JS Injection -->
+                      </tbody>
+                    </table>
+                  </div>
+                </div>
+              </div>
+
+            </div>
+          </div>
+
+          <!-- SUBTAB 2: HELPER & COOK WAGE VOUCHERS -->
+          <div id="subtab-wages-container" class="hidden space-y-6">
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+              
+              <div class="p-5 bg-white border border-slate-200 dark:bg-slate-950 dark:border-slate-800 rounded-2xl">
+                <h4 class="text-xs font-bold uppercase text-slate-400 block mb-4 tracking-wider">Upload Wage Voucher Receipt</h4>
+                
+                <form id="wage-voucher-upload-form" class="space-y-4">
+                  <div>
+                    <label class="block text-[11px] font-bold text-slate-500 uppercase mb-1">Disbursal Date</label>
+                    <input type="date" id="wage-date" class="w-full p-2.5 bg-slate-50 border border-slate-200 dark:bg-slate-900 dark:border-slate-800 rounded-xl text-xs shadow-sm" required value="2026-06-06">
+                  </div>
+
+                  <div>
+                    <label class="block text-[11px] font-bold text-slate-500 uppercase mb-1">Appointed Cook / Helper Name</label>
+                    <input type="text" id="wage-helper" placeholder="Enter cook or helper name" class="w-full p-2.5 bg-slate-50 border border-slate-200 dark:bg-slate-900 dark:border-slate-800 rounded-xl text-xs" required>
+                  </div>
+
+                  <div class="grid grid-cols-2 gap-3">
+                    <div>
+                      <label class="block text-[11px] font-bold text-slate-500 uppercase mb-1">Honorarium Paid (₹)</label>
+                      <input type="number" id="wage-amount" placeholder="3000" class="w-full p-2.5 bg-slate-50 border border-slate-200 dark:bg-slate-900 dark:border-slate-800 rounded-xl text-xs font-mono font-bold" required>
+                    </div>
+                    <div>
+                      <label class="block text-[11px] font-bold text-slate-500 uppercase mb-1">For Month</label>
+                      <select id="wage-month" class="w-full p-2.5 bg-slate-50 border border-slate-200 dark:bg-slate-900 dark:border-slate-800 rounded-xl text-xs">
+                        <option>June 2026</option>
+                        <option>May 2026</option>
+                        <option>April 2026</option>
+                      </select>
+                    </div>
+                  </div>
+
+                  <div>
+                    <label class="block text-[11px] font-bold text-slate-500 uppercase mb-1">Voucher ID Reference</label>
+                    <input type="text" id="wage-voucher-id" placeholder="e.g. VCH-COOK-9402" class="w-full p-2.5 bg-slate-50 border border-slate-200 dark:bg-slate-900 dark:border-slate-800 rounded-xl text-xs font-mono" required>
+                  </div>
+
+                  <div>
+                    <label class="block text-[11px] font-bold text-slate-500 uppercase mb-1">Wage Voucher File Copy</label>
+                    <input 
+                      type="file" 
+                      id="wage-voucher-file" 
+                      accept="image/*" 
+                      class="w-full text-xs text-slate-500 file:mr-3 file:py-2 file:px-4 file:rounded-xl file:border-0 file:text-[11px] file:font-semibold file:bg-indigo-50 file:text-indigo-700 hover:file:bg-indigo-100 dark:file:bg-indigo-950/45 dark:file:text-indigo-400" 
+                      required
+                    >
+                  </div>
+
+                  <button type="submit" class="w-full py-2.5 bg-indigo-600 hover:bg-indigo-700 text-white font-extrabold uppercase text-[10px] tracking-wider rounded-xl shadow btn-animate">
+                    Upload & Commit Wage Record
+                  </button>
+                </form>
+              </div>
+
+              <!-- Vouchers display list -->
+              <div class="lg:col-span-2 p-5 bg-white border border-slate-200 dark:bg-slate-950 dark:border-slate-800 rounded-2xl flex flex-col justify-between">
+                <div>
+                  <h4 class="text-xs font-bold uppercase text-slate-400 block mb-4 tracking-wider">Wage Honorarium Disbursement Vouchers</h4>
+                  <div class="overflow-x-auto">
+                    <table class="w-full text-left">
+                      <thead>
+                        <tr class="border-b border-slate-200 dark:border-slate-800 text-[10px] font-bold uppercase text-slate-400">
+                          <th class="pb-2.5">Date Paid</th>
+                          <th class="pb-2.5">Helper/Cook Name</th>
+                          <th class="pb-2.5">Wage Period</th>
+                          <th class="pb-2.5">Amount Paid</th>
+                          <th class="pb-2.5">Voucher ID</th>
+                          <th class="pb-2.5">Proof Receipt</th>
+                          <th class="pb-2.5 text-right">Action</th>
+                        </tr>
+                      </thead>
+                      <tbody id="wage-vouchers-table-body">
+                        <!-- JS Injection of uploaded wage row vouchers -->
+                      </tbody>
+                    </table>
+                  </div>
+                </div>
+              </div>
+
+            </div>
+          </div>
+        </div>
+
+
+        <!-- ==========================================
+             E. TAB MODULE: EVIDENCE MEAL PHOTO GALLERY
+             ========================================== -->
+        <div id="tab-photos" class="hidden space-y-6">
+          <div class="flex justify-between items-center border-b border-slate-200 pb-4 dark:border-slate-800">
+            <div>
+              <h2 class="text-xl font-extrabold tracking-tight">Evidence Gallery</h2>
+              <p class="text-xs text-slate-500">Provide direct image proof of hot cooked meals serving as mandated by Central audit rules.</p>
+            </div>
+          </div>
+
+          <!-- Add evidence image panel -->
+          <div class="grid grid-cols-1 lg:grid-cols-4 gap-6">
+            
+            <div class="lg:col-span-1 p-5 bg-white border border-slate-200 dark:bg-slate-950 dark:border-slate-800 rounded-2xl">
+              <h4 class="text-xs font-bold uppercase text-slate-400 block mb-4 tracking-wider">Load Evidence Photo</h4>
+              <form id="photo-gallery-form-submit" class="space-y-4">
+                <div>
+                  <label class="block text-[11px] font-bold text-slate-500 uppercase mb-1">Serving Cohort Section</label>
+                  <select id="photo-section" class="w-full p-2.5 bg-slate-50 border border-slate-200 dark:bg-slate-900 dark:border-slate-800 rounded-xl text-xs">
+                    <option>Primary (Class 1-5)</option>
+                    <option>Upper-Primary (Class 6-8)</option>
+                    <option>High School (Class 6-10)</option>
+                  </select>
+                </div>
+
+                <div>
+                  <label class="block text-[11px] font-bold text-slate-500 uppercase mb-1">Captions / Remarks</label>
+                  <input type="text" id="photo-caption" placeholder="Kitchen hygiene checks during cooking..." class="w-full p-2.5 bg-slate-50 border border-slate-200 dark:bg-slate-900 dark:border-slate-800 rounded-xl text-xs" required>
+                </div>
+
+                <div>
+                  <label class="block text-[11px] font-bold text-slate-500 uppercase mb-1">Capture Image</label>
+                  <input type="file" id="photo-file-upload" accept="image/*" capture="environment" class="w-full text-xs text-slate-500 file:mr-4 file:py-2 file:px-4 file:rounded-xl file:border-0 file:text-[11px] file:font-semibold file:bg-sky-50 file:text-sky-700 hover:file:bg-sky-100" required>
+                </div>
+
+                <button type="submit" class="w-full py-2.5 bg-sky-600 hover:bg-sky-700 text-white font-extrabold uppercase text-[10px] tracking-wider rounded-xl shadow">
+                  Save Proof & Timestamp
+                </button>
+              </form>
+            </div>
+
+            <!-- Photos grid -->
+            <div class="lg:col-span-3">
+              <div id="photos-grid-list" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+                <!-- Javascript Renders -->
+              </div>
+            </div>
+
+          </div>
+        </div>
+
+
+        <!-- ==========================================
+             F. TAB MODULE: COMPLAINTS / GRIEVANCE DESK
+             ========================================== -->
+        <div id="tab-complaints" class="hidden space-y-6">
+          <div class="flex justify-between items-center border-b border-slate-200 pb-4 dark:border-slate-800">
+            <div>
+              <h2 class="text-xl font-extrabold tracking-tight">Grievance and Actions Portal</h2>
+              <p class="text-xs text-slate-500">Provide direct feedback alerts to central supervisors for stock delays or kitchen issues.</p>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+            
+            <div class="p-5 bg-white border border-slate-200 dark:bg-slate-950 dark:border-slate-800 rounded-2xl">
+              <h4 class="text-xs font-bold uppercase text-slate-400 block mb-4 tracking-wider">File Grievance Ticket</h4>
+              <form id="complaint-submission-form" class="space-y-4">
+                <div>
+                  <label class="block text-[11px] font-bold text-slate-500 uppercase mb-1">Issue Topic Category</label>
+                  <select id="comp-category" class="w-full p-2.5 bg-slate-50 border border-slate-200 dark:bg-slate-900 dark:border-slate-800 rounded-xl text-xs" required>
+                    <option>Stock Delay</option>
+                    <option>Hygienic Concern</option>
+                    <option>Food Hygiene</option>
+                    <option>Infrastructure Maintenance</option>
+                    <option>Helper/Salary Overdue</option>
+                  </select>
+                </div>
+
+                <div>
+                  <label class="block text-[11px] font-bold text-slate-500 uppercase mb-1">Issue Title Summary</label>
+                  <input type="text" id="comp-title" placeholder="Brief subject header..." class="w-full p-2.5 bg-slate-50 border border-slate-200 dark:bg-slate-900 dark:border-slate-800 rounded-xl text-xs" required>
+                </div>
+
+                <div>
+                  <label class="block text-[11px] font-bold text-slate-500 uppercase mb-1">Comprehensive Details</label>
+                  <textarea id="comp-details" rows="3" placeholder="Provide names, timelines, metrics, and safety issues..." class="w-full p-2.5 bg-slate-50 border border-slate-200 dark:bg-slate-900 dark:border-slate-800 rounded-xl text-xs" required></textarea>
+                </div>
+
+                <button type="submit" class="w-full py-2.5 bg-sky-600 hover:bg-sky-700 text-white font-extrabold uppercase text-[10px] tracking-wider rounded-xl shadow">
+                  File Ticket
+                </button>
+              </form>
+            </div>
+
+            <!-- Actions grid for resolution desk -->
+            <div class="lg:col-span-2 p-5 bg-white border border-slate-200 dark:bg-slate-950 dark:border-slate-800 rounded-2xl flex flex-col justify-between">
+              <div>
+                <h4 class="text-xs font-bold uppercase text-slate-400 block mb-4 tracking-wider">Active Grievance Tickets Logs</h4>
+                <div class="overflow-x-auto">
+                  <table class="w-full text-left">
+                    <thead>
+                      <tr class="border-b border-slate-200 dark:border-slate-800 text-[10px] font-bold uppercase text-slate-400">
+                        <th class="pb-2.5">Date</th>
+                        <th class="pb-2.5">Subject & Body</th>
+                        <th class="pb-2.5">Sender Entity</th>
+                        <th class="pb-2.5">Resolution S.</th>
+                        <th class="pb-2.5">Remedial Action Taken</th>
+                        <th class="pb-2.5 text-right">Process Action</th>
+                      </tr>
+                    </thead>
+                    <tbody id="complaints-table-body">
+                      <!-- Direct javascript injection -->
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+            </div>
+
+          </div>
+        </div>
+
+
+        <!-- ==========================================
+             G. TAB MODULE: REGIONAL MONITORING & AUDITS
+             ========================================== -->
+        <div id="tab-monitoring" class="hidden space-y-6">
+          <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center border-b border-slate-200 pb-4 dark:border-slate-800 gap-4">
+            <div>
+              <h2 class="text-xl font-extrabold tracking-tight">District Executive Desk</h2>
+              <p class="text-xs text-slate-500">Regional Inspection Directorate • Joint Food Security Command Council</p>
+            </div>
+            
+            <div class="flex items-center gap-2">
+              <span class="px-3 py-1.5 bg-indigo-50 border border-indigo-200 text-indigo-700 dark:bg-indigo-950/45 dark:border-indigo-900 dark:text-indigo-400 font-bold rounded-xl text-xs font-mono">
+                🏦 Treasury Link: ONLINE
+              </span>
+            </div>
+          </div>
+
+          <!-- Executive Regional Quick Stats -->
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+            <div class="p-4 bg-white border border-slate-200 dark:bg-slate-950 dark:border-slate-800 rounded-2xl">
+              <span class="text-[9px] text-slate-400 block font-bold uppercase tracking-wider">Supervised Schools</span>
+              <div class="flex items-baseline gap-1 mt-1">
+                <span class="text-2xl font-extrabold text-slate-900 dark:text-white">12</span>
+                <span class="text-[10px] text-slate-400 font-bold">Centers</span>
+              </div>
+            </div>
+            <div class="p-4 bg-white border border-slate-200 dark:bg-slate-950 dark:border-slate-800 rounded-2xl">
+              <span class="text-[9px] text-slate-400 block font-bold uppercase tracking-wider">Avg Daily Lunch Attendance</span>
+              <div class="flex items-baseline gap-1 mt-1">
+                <span class="text-2xl font-extrabold text-emerald-600 dark:text-emerald-400">93.4%</span>
+                <span class="text-[10px] text-emerald-500 font-bold">Optimal</span>
+              </div>
+            </div>
+            <div class="p-4 bg-white border border-slate-200 dark:bg-slate-950 dark:border-slate-800 rounded-2xl">
+              <span class="text-[9px] text-slate-400 block font-bold uppercase tracking-wider">Claims Awaiting Sanction</span>
+              <div class="flex items-baseline gap-1 mt-1">
+                <span id="officer-stat-pending-claims" class="text-2xl font-extrabold text-amber-600 dark:text-amber-400">0</span>
+                <span class="text-[10px] text-slate-400 font-bold">Vouchers</span>
+              </div>
+            </div>
+            <div class="p-4 bg-white border border-slate-200 dark:bg-slate-950 dark:border-slate-800 rounded-2xl">
+              <span class="text-[9px] text-slate-400 block font-bold uppercase tracking-wider">Active Cook-Helpers Salary</span>
+              <div class="flex items-baseline gap-1 mt-1">
+                <span class="text-2xl font-extrabold text-indigo-600 dark:text-indigo-400">₹36,000</span>
+                <span class="text-[10px] text-indigo-500 font-bold">Disbursed</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Commissionaerate compliance desk removed by user request from district monitor tab -->
+
+          <!-- Dual Column Executive Split -->
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+            
+            <div class="lg:col-span-7 space-y-6">
+              <!-- Grid Column 1: School Evaluation Directory -->
+              <div class="p-5 bg-white border border-slate-200 dark:bg-slate-950 dark:border-slate-800 rounded-2xl">
+                <div class="flex justify-between items-center mb-4">
+                  <h3 class="text-xs font-bold uppercase tracking-wider text-slate-400">Active School Directory Audits</h3>
+                  <span class="px-2 py-0.5 bg-slate-100 text-slate-600 dark:bg-slate-800 dark:text-slate-300 rounded text-[9px] font-bold">Live Data</span>
+                </div>
+                
+                <div id="monitoring-grid-data" class="grid grid-cols-1 gap-4">
+                  <!-- Dynamically Rendered -->
+                </div>
+              </div>
+
+              <!-- Emergency Action Dispatch Panel -->
+              <div class="p-5 bg-white border border-rose-200 dark:bg-slate-950 dark:border-rose-950/40 rounded-2xl">
+                <div class="flex items-center gap-2 mb-3">
+                  <span class="w-2.5 h-2.5 rounded-full bg-rose-500 animate-pulse"></span>
+                  <h3 class="text-xs font-bold uppercase tracking-wider text-rose-500">Emergency Actions Control Desk</h3>
+                </div>
+                <p class="text-xs text-slate-500 mb-4">Trigger regionwide emergency orders or dispatch immediate food buffer balances.</p>
+                
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                  <button 
+                    onclick="triggerEmergencyAction('ship-rice')" 
+                    class="p-3 bg-rose-50 hover:bg-rose-100 text-rose-800 hover:text-rose-900 border border-rose-100 dark:bg-rose-950/20 dark:hover:bg-rose-950/40 dark:border-rose-900/40 dark:text-rose-300 rounded-xl text-left transition text-xs font-bold flex flex-col justify-between h-24 shadow-sm"
+                  >
+                    <span>🌾 Dispatch Emergency Rice reserves</span>
+                    <span class="text-[9px] text-slate-500 font-mono mt-2 block font-normal leading-normal">Instantly ships 150kg Grain buffer to low list schools.</span>
+                  </button>
+                  <button 
+                    onclick="triggerEmergencyAction('health-audit')" 
+                    class="p-3 bg-indigo-50 hover:bg-indigo-100 text-indigo-800 hover:text-indigo-900 border border-indigo-100 dark:bg-indigo-950/20 dark:hover:bg-indigo-950/40 dark:border-indigo-900/40 dark:text-indigo-300 rounded-xl text-left transition text-xs font-bold flex flex-col justify-between h-24 shadow-sm"
+                  >
+                    <span>🧼 Order Emergency Hygiene Inspection</span>
+                    <span class="text-[9px] text-slate-500 font-mono mt-2 block font-normal leading-normal">Mandates all kitchen staff to post sanitization self-checks.</span>
+                  </button>
+                </div>
+              </div>
+            </div>
+
+            <!-- Grid Column 2: Bill Sanctions AND Live helpers display list -->
+            <div class="lg:col-span-5 space-y-6">
+              
+              <!-- Real-time Bill Approval & Sanctions Board -->
+              <div class="p-5 bg-white border border-slate-200 dark:bg-slate-950 dark:border-slate-800 rounded-2xl shadow-sm">
+                <div class="flex justify-between items-center mb-1">
+                  <h3 class="text-xs font-bold uppercase tracking-wider text-slate-400">Treasury Bill Sanctions Desk</h3>
+                  <span class="p-1 px-2 bg-emerald-50 text-emerald-700 dark:bg-emerald-950/45 dark:text-emerald-400 font-bold rounded-lg text-[9px]">DIRECT TRANSFER</span>
+                </div>
+                <p class="text-[11px] text-slate-500 mb-4">Direct fiscal approvals are wired instantly to the respective School Authority bank account.</p>
+
+                <!-- Claims Table/List -->
+                <div id="officer-sanctions-master-panel" class="space-y-3.5 max-h-[340px] overflow-y-auto pr-1">
+                  <!-- JS Injects pending & sanctioned ledger items -->
+                </div>
+              </div>
+
+              <!-- Registered Helpers & Cook Registry and Live attendance tracker -->
+              <div class="p-5 bg-white border border-slate-200 dark:bg-slate-950 dark:border-slate-800 rounded-2xl shadow-sm animate-fade-in">
+                <div class="flex justify-between items-center mb-1">
+                  <h3 class="text-xs font-bold uppercase tracking-wider text-slate-400">School Helper & Cook Registry</h3>
+                  <span class="text-[9px] bg-slate-100 dark:bg-slate-800 p-0.5 px-2 rounded font-semibold text-slate-500 uppercase">Operational staff</span>
+                </div>
+                <p class="text-[11px] text-slate-500 mb-4">Wages disbursed, medical health clearance status, and regional cooking staff directory.</p>
+
+                <div class="space-y-3">
+                  <div class="p-3 bg-slate-50 dark:bg-slate-900 border border-slate-100 dark:border-slate-850 rounded-xl flex justify-between items-center">
+                    <div>
+                      <h4 class="text-xs font-extrabold text-slate-800 dark:text-white">Srimati Rani Bai</h4>
+                      <p class="text-[10px] text-slate-500">Government Primary School • Head Cook</p>
+                      <span class="inline-flex mt-1 text-[9px] font-bold text-emerald-600 bg-emerald-50 dark:bg-emerald-950/30 dark:text-emerald-400 p-0.5 px-1.5 rounded uppercase">Fit for duty (Clearance OK)</span>
+                    </div>
+                    <div class="text-right">
+                      <span class="text-xs font-extrabold block text-indigo-600">₹3,000/M</span>
+                      <span class="text-[9px] text-slate-400 font-mono">May Paid ✔</span>
+                    </div>
+                  </div>
+
+                  <div class="p-3 bg-slate-50 dark:bg-slate-900 border border-slate-100 dark:border-slate-850 rounded-xl flex justify-between items-center">
+                    <div>
+                      <h4 class="text-xs font-extrabold text-slate-800 dark:text-white">Srimati Sita Devi</h4>
+                      <p class="text-[10px] text-slate-500">Government Primary School • Assistant Cook</p>
+                      <span class="inline-flex mt-1 text-[9px] font-bold text-emerald-600 bg-emerald-50 dark:bg-emerald-950/30 dark:text-emerald-400 p-0.5 px-1.5 rounded uppercase">Fit for duty (Clearance OK)</span>
+                    </div>
+                    <div class="text-right">
+                      <span class="text-xs font-extrabold block text-indigo-600">₹2,000/M</span>
+                      <span class="text-[9px] text-slate-400 font-mono">May Paid ✔</span>
+                    </div>
+                  </div>
+
+                  <div class="p-3 bg-slate-50 dark:bg-slate-900 border border-slate-100 dark:border-slate-850 rounded-xl flex justify-between items-center">
+                    <div>
+                      <h4 class="text-xs font-extrabold text-slate-800 dark:text-white">Srimati Laxmi Amma</h4>
+                      <p class="text-[10px] text-slate-500">Zilla Parishad School • Kitchen Helper</p>
+                      <span class="inline-flex mt-1 text-[9px] font-bold text-amber-600 bg-amber-50 dark:bg-amber-950/30 dark:text-amber-400 p-0.5 px-1.5 rounded uppercase">Health Clearance Overdue</span>
+                    </div>
+                    <div class="text-right">
+                      <span class="text-xs font-extrabold block text-indigo-600">₹2,000/M</span>
+                      <span class="text-[9px] text-rose-500 font-bold font-mono">Sal. Overdue 🔔</span>
+                    </div>
+                  </div>
+                </div>
+
+              </div>
+
+            </div>
+
+          </div>
+
+        </div>
+
+
+        <!-- ==========================================
+             H. TAB MODULE: REPORT TEMPLATES & CSV SHEETS
+             ========================================== -->
+        <div id="tab-reports" class="hidden space-y-6">
+          <div class="flex justify-between items-center border-b border-slate-200 pb-4 dark:border-slate-800">
+            <div>
+              <h2 class="text-xl font-extrabold tracking-tight">Audit-Ready Analytical Reports</h2>
+              <p class="text-xs text-slate-500">Compile aggregated reports for submission to District Education Department.</p>
+            </div>
+
+            <div class="flex gap-2 no-print">
+              <button 
+                onclick="triggerReportExportCSV()" 
+                class="flex items-center gap-1.5 bg-emerald-600 hover:bg-emerald-700 text-white p-2 px-4 rounded-xl text-xs font-bold transition shadow"
+              >
+                📥 Export Sheet (.CSV)
+              </button>
+              <button 
+                onclick="triggerReportPrint()" 
+                class="flex items-center gap-1.5 bg-sky-600 hover:bg-sky-700 text-white p-2 px-4 rounded-xl text-xs font-bold transition shadow"
+              >
+                🖨️ Direct Print Layout
+              </button>
+            </div>
+          </div>
+
+          <!-- Printable template grid container -->
+          <div class="p-6 bg-white border border-slate-200 dark:bg-slate-950 dark:border-slate-800 rounded-2xl print-block">
+            <!-- Custom Printable Header -->
+            <div class="hidden print-header border-b-2 border-slate-400 pb-4 mb-6">
+              <h2 class="text-lg font-bold text-center uppercase tracking-tight">Government Secretariat of Primary Education Division</h2>
+              <h3 class="text-xs font-medium text-center uppercase">Mid-Day Meal Official Inspection Report Summary Register</h3>
+              <p class="text-[10px] text-center text-slate-405 font-mono mt-1">Export: 2026-06-06T05:54:16Z • Audit Verification Authority: Region Division 1</p>
+            </div>
+
+            <h4 class="text-xs font-bold uppercase text-slate-400 block mb-4 tracking-wider">Inspected Meals Records Summary</h4>
+            <div class="overflow-x-auto">
+              <table class="w-full text-left">
+                <thead>
+                  <tr class="border-b border-slate-200 dark:border-slate-800 text-[10px] font-bold uppercase text-slate-400">
+                    <th class="pb-2.5">Reporting Date</th>
+                    <th class="pb-2.5">Class Cohort</th>
+                    <th class="pb-2.5">Attendance Presents</th>
+                    <th class="pb-2.5">Meals Cooked Value</th>
+                    <th class="pb-2.5">Active Menu Items Served</th>
+                  </tr>
+                </thead>
+                <tbody id="reports-data-log">
+                  <!-- Dynamically populated -->
+                </tbody>
+              </table>
+            </div>
+
+            <div class="mt-8 pt-8 border-t border-dashed border-slate-200 dark:border-slate-800 text-center text-[10px] text-slate-400/85 uppercase tracking-widest font-mono">
+              End of Autogenerated Analytical Report
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </main>
+
+  </div>
+
+
+  <!-- ==========================================
+       MODAL WIDGETS AND INLINE POPUPS
+       ========================================== -->
+  
+  <!-- C. Wage Voucher Image Preview Modal -->
+  <div id="voucher-preview-modal" class="hidden fixed inset-0 z-50 bg-black/75 flex items-center justify-center p-4">
+    <div class="w-full max-w-lg bg-white dark:bg-slate-900 p-6 rounded-3xl border border-slate-100 dark:border-slate-800 shadow-2xl relative">
+      <button onclick="closeVoucherPreviewModal()" class="absolute top-4 right-4 text-slate-400 hover:text-slate-600 dark:hover:text-white text-2xl font-bold transition">&times;</button>
+      <h4 class="font-extrabold text-sm uppercase tracking-wider mb-3 text-slate-800 dark:text-white">Wage Voucher Receipt Verification</h4>
+      
+      <div class="rounded-2xl overflow-hidden bg-slate-100 dark:bg-slate-950 p-2 border border-slate-200 dark:border-slate-800 max-h-[400px] flex items-center justify-center">
+        <img id="voucher-preview-image" src="" class="max-w-full max-h-[350px] object-contain rounded-xl shadow-md border dark:border-slate-800" alt="Wage voucher verification slip">
+      </div>
+      
+      <div class="mt-4 flex justify-between items-center text-xs text-slate-500">
+        <span id="voucher-preview-meta" class="font-bold">By Assistant Admin</span>
+        <button onclick="closeVoucherPreviewModal()" class="px-4 py-2 bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 font-bold uppercase rounded-xl transition">
+          Close Verification
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- A. Stock Replenish / Allotment modal -->
+  <div id="restock-modal-view" class="hidden fixed inset-0 z-50 bg-black/55 flex items-center justify-center p-4">
+    <div class="w-full max-w-sm bg-white dark:bg-slate-900 p-6 rounded-2xl border border-slate-100 dark:border-slate-800 shadow-2xl space-y-4">
+      <div class="flex justify-between items-center pb-2 border-b border-slate-100 dark:border-slate-800">
+        <h4 class="font-extrabold text-xs uppercase tracking-wider">Replenish Supply allotment</h4>
+        <button onclick="closeRestockModal()" class="text-slate-400 hover:text-slate-600">×</button>
+      </div>
+
+      <h3 id="restock-commodity-title" class="font-bold text-sm text-sky-600">MDM Grade Grains</h3>
+      
+      <form id="restock-form-submit" class="space-y-3">
+        <input type="hidden" id="restock-item-index" value="">
+        <div>
+          <label class="block text-[10px] font-bold text-slate-400 uppercase mb-1">Quantity/Volume Received</label>
+          <input type="number" step="0.1" id="restock-quantity" placeholder="e.g. 50" class="w-full p-2.5 bg-slate-50 border border-slate-200 dark:bg-slate-900 dark:border-slate-800 font-mono text-center font-bold text-sm rounded-xl" required>
+        </div>
+
+        <button type="submit" class="w-full py-2 bg-sky-650 hover:bg-sky-750 text-white font-bold text-xs uppercase rounded-xl shadow">
+          Submit Restock Voucher
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- B. Grievance Response / Action modal -->
+  <div id="resolve-ticket-modal-view" class="hidden fixed inset-0 z-50 bg-black/55 flex items-center justify-center p-4">
+    <div class="w-full max-w-md bg-white dark:bg-slate-900 p-6 rounded-2xl border border-slate-100 dark:border-slate-800 shadow-2xl space-y-4">
+      <div class="flex justify-between items-center pb-2 border-b border-slate-100 dark:border-slate-800">
+        <h4 class="font-extrabold text-xs uppercase tracking-wider">Remedial Action desk</h4>
+        <button onclick="closeResolveTicketModal()" class="text-slate-400 hover:text-slate-600">×</button>
+      </div>
+
+      <div>
+        <span class="text-[9px] uppercase font-mono tracking-wider text-slate-400 font-bold block">AUDITING TICKET:</span>
+        <h3 id="resolve-ticket-summary" class="font-bold text-sm text-rose-600 mt-0.5">Shortage topic</h3>
+        <p id="resolve-comment-meta" class="text-[10px] text-slate-500 mt-1">Logged by school admin.</p>
+      </div>
+      
+      <div class="space-y-3">
+        <input type="hidden" id="resolve-ticket-id" value="">
+        <div>
+          <label class="block text-[10px] font-bold text-slate-400 uppercase mb-1">Supervisor Resolution Remarks</label>
+          <textarea id="resolve-action-notes" rows="3" placeholder="Describe dispatcher details or fund clearances..." class="w-full p-2.5 bg-slate-50 border border-slate-200 dark:bg-slate-900 dark:border-slate-800 text-xs rounded-xl" required></textarea>
+        </div>
+
+        <button type="button" id="resolve-ticket-submit-btn" class="w-full py-2 bg-sky-600 hover:bg-sky-700 text-white font-bold text-xs uppercase rounded-xl shadow">
+          Dispatch Resolution action
+        </button>
+      </div>
+    </div>
+  </div>
+
+
+  <!-- C. Commissionerate Submission Digital Receipt Modal (Added on User Demand) -->
+  <div id="commissionerate-submission-receipt-modal" class="hidden fixed inset-0 z-50 bg-black/75 flex items-center justify-center p-4 overflow-y-auto">
+    <div class="w-full max-w-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-6 rounded-3xl shadow-2xl space-y-4 text-left animate-fade-in relative">
+      <div class="flex justify-between items-center pb-2.5 border-b border-dashed border-slate-200 dark:border-slate-800">
+        <div class="flex items-center gap-1.5 text-emerald-600 dark:text-emerald-400 font-extrabold uppercase text-[11px] tracking-wide">
+          <i data-lucide="check-circle" class="w-4 h-4"></i>
+          <span>Commissionerate Receipt</span>
+        </div>
+        <button onclick="closeCommissionerateReceiptModal()" class="text-slate-400 hover:text-slate-600 dark:hover:text-white font-black text-lg">×</button>
+      </div>
+
+      <div class="space-y-4">
+        <!-- Receipt Header block -->
+        <div class="p-4 bg-slate-50 dark:bg-slate-950/50 rounded-2xl border border-slate-100 dark:border-slate-800 text-center space-y-1">
+          <span class="text-slate-400 text-[10px] font-bold uppercase tracking-wider block">Centralized Ledger Registry</span>
+          <h3 class="text-base font-extrabold text-slate-800 dark:text-slate-100 leading-snug">State Commissionerate Submission Voucher</h3>
+          <p id="receipt-timestamp" class="text-[10px] font-mono text-slate-500 mt-1">Date: 2026-06-17 05:49:10</p>
+        </div>
+
+        <!-- Ledger Financial block -->
+        <div class="grid grid-cols-2 gap-4 pb-2 border-b border-dashed border-slate-200 dark:border-slate-800">
+          <div>
+            <span class="text-[9px] uppercase font-bold text-slate-400">Transaction ID</span>
+            <span id="receipt-tx-id" class="block text-xs font-mono font-extrabold text-indigo-600 dark:text-indigo-400 uppercase">TX-COMM-714088</span>
+          </div>
+          <div class="text-right">
+            <span class="text-[9px] uppercase font-bold text-slate-400">Consolidated Sum</span>
+            <span id="receipt-total-sum" class="block text-sm font-mono font-black text-emerald-500">₹0.00</span>
+          </div>
+        </div>
+
+        <!-- Expense Composition Breakdown section -->
+        <div>
+          <span class="text-[10px] uppercase font-bold text-slate-400 block mb-2 tracking-wider font-display">Approved District Schools Disbursement composition:</span>
+          <div class="max-h-56 overflow-y-auto border border-slate-100 dark:border-slate-800/85 rounded-xl bg-slate-50 dark:bg-slate-950/20 p-2.5">
+            <table class="w-full text-left text-[11px]">
+              <thead>
+                <tr class="text-slate-400 font-bold uppercase border-b border-slate-200/50 dark:border-slate-800/50 pb-1 text-[9px]">
+                  <th class="pb-1">School Code & Institution Name</th>
+                  <th class="text-right pb-1">Ledger Expense</th>
+                </tr>
+              </thead>
+              <tbody id="receipt-schools-composition-tbody" class="divide-y divide-slate-100 dark:divide-slate-800/40 text-[11px]">
+                <!-- Filled dynamically by JavaScript -->
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- Audit Certification note -->
+        <div class="p-3 bg-indigo-50/50 dark:bg-indigo-950/20 border border-indigo-100 dark:border-indigo-900/40 rounded-xl">
+          <p class="text-[10.5px] text-indigo-700 dark:text-indigo-300 leading-relaxed font-light">
+            <strong>🔒 Audit Certified Ledger Receipt:</strong> This document serves as electronic verification of dispatching district helper payroll sums, stock logs, and school meal operational expenditures. Authorized signature block has cleared standard vetting rule check validation.
+          </p>
+        </div>
+
+        <!-- Bottom Action buttons for receipt -->
+        <div class="flex gap-3 mt-4">
+          <button 
+            type="button" 
+            onclick="downloadReceiptTextFile()" 
+            class="flex-1 py-3 bg-indigo-600 hover:bg-indigo-700 active:scale-95 text-white font-extrabold uppercase text-[10px] tracking-wider rounded-xl transition duration-150 flex items-center justify-center gap-2 shadow"
+          >
+            Download Official Receipt (TXT)
+          </button>
+          <button 
+            type="button" 
+            onclick="closeCommissionerateReceiptModal()" 
+            class="px-5 py-3 bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-300 font-extrabold uppercase text-[10px] tracking-wider rounded-xl transition duration-150"
+          >
+            Close
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+
+  <!-- Chart.js Libraries and Core JS Execution -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <script src="app.js"></script>
+</body>
+</html>

@@ -1,0 +1,11 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Safe default-deny rules for public repository sharing.
+    // Cloud Firestore features will not work until Firebase Authentication
+    // and role-based access control rules are implemented and deployed.
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}

@@ -1,0 +1,52 @@
+{
+  "entities": {
+    "MdmDatabase": {
+      "title": "MDM Database",
+      "description": "Unified database schema for the Mid-Day Meal Management platform",
+      "type": "object",
+      "properties": {
+        "users": {
+          "type": "array",
+          "description": "List of registered school and officer accounts"
+        },
+        "meals": {
+          "type": "array",
+          "description": "Mid-Day Meal registers logged daily"
+        },
+        "stock": {
+          "type": "array",
+          "description": "Commodity stock inventory and thresholds"
+        },
+        "expenses": {
+          "type": "array",
+          "description": "Cash book expense vouchers"
+        },
+        "wages": {
+          "type": "array",
+          "description": "Helper and cook wage payment log"
+        },
+        "complaints": {
+          "type": "array",
+          "description": "Grievance and redressal tickets"
+        },
+        "uploadedPhotos": {
+          "type": "array",
+          "description": "Verification photos uploaded daily"
+        },
+        "districtSchools": {
+          "type": "array",
+          "description": "Registered schools directory under regional control"
+        }
+      },
+      "required": ["users", "meals", "stock", "expenses", "wages", "complaints", "uploadedPhotos", "districtSchools"]
+    }
+  },
+  "firestore": {
+    "/mdm_cloud/database": {
+      "schema": {
+        "$ref": "#/entities/MdmDatabase"
+      },
+      "description": "Master document holding the full unified database for cross-device sync"
+    }
+  }
+}

@@ -1,0 +1,6 @@
+{
+  "name": "Mid-Day Meal Monitoring System",
+  "description": "Digital platform for schools and government officers to monitor and manage the Mid-Day Meal Scheme.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
